@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Employee Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f3f4f6;
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #059669 0%, #047857 100%);
+        }
+        .active-link {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="sidebar w-64 text-white flex flex-col">
+        <div class="p-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-user-tie text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">Employee Portal</h1>
+                    <p class="text-xs text-green-200">Personnel Management</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="employee-dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-200 hover:bg-white/10 transition">
+                <i class="fas fa-chart-pie w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="employee-profile.html" class="active-link flex items-center space-x-3 px-4 py-3 rounded-xl text-white">
+                <i class="fas fa-user-circle w-5"></i>
+                <span>My Profile</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-green-700">
+            <div class="flex items-center space-x-3 mb-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-green-400 to-teal-400 rounded-full flex items-center justify-center">
+                    <span class="font-bold" id="employeeInitials">EM</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium truncate" id="employeeName">Loading...</p>
+                    <p class="text-xs text-green-200 truncate" id="employeePosition">Employee</p>
+                </div>
+                <button onclick="logout()" class="text-green-200 hover:text-white">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="bg-white shadow-sm">
+            <div class="px-6 py-4">
+                <h2 class="text-2xl font-semibold text-gray-800">My Profile</h2>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6">
+            <div class="max-w-4xl mx-auto">
+                <!-- Profile Header -->
+                <div class="bg-white rounded-xl shadow-sm p-8 mb-6 text-center">
+                    <div class="w-24 h-24 bg-gradient-to-r from-green-500 to-teal-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl font-bold text-white" id="profileInitials"></span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="profileName"></h2>
+                    <p class="text-gray-600" id="profilePosition"></p>
+                    <p class="text-sm text-gray-500 mt-2" id="profileId"></p>
+                </div>
+
+                <!-- Profile Details -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="firstName"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="lastName"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileEmail"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profilePhone"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileDept"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Position</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profilePos"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Hire Date</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileHireDate"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Salary</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileSalary"></p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileAddress"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Emergency Contact</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileEmergency"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Emergency Phone</label>
+                            <p class="text-gray-900 bg-gray-50 p-2 rounded" id="profileEmergencyPhone"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('employeeToken');
+        if (!token) window.location.href = 'employee-login.html';
+
+        const employee = JSON.parse(localStorage.getItem('employee') || '{}');
+
+        // Set sidebar info
+        document.getElementById('employeeName').textContent = employee.name || 'Employee';
+        document.getElementById('employeePosition').textContent = employee.position || 'Employee';
+        
+        const names = employee.name ? employee.name.split(' ') : ['E', 'M'];
+        document.getElementById('employeeInitials').textContent = names.map(n => n.charAt(0)).join('').toUpperCase();
+
+        function logout() {
+            localStorage.removeItem('employeeToken');
+            localStorage.removeItem('employee');
+            window.location.href = 'employee-login.html';
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch('http://localhost:5000/api/employee/profile', {
+                    headers: { 'x-auth-token': token }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    document.getElementById('profileInitials').textContent = (data.first_name?.charAt(0) || '') + (data.last_name?.charAt(0) || '');
+                    document.getElementById('profileName').textContent = `${data.first_name || ''} ${data.last_name || ''}`;
+                    document.getElementById('profilePosition').textContent = data.position || '';
+                    document.getElementById('profileId').textContent = `ID: ${data.employee_id || ''}`;
+                    
+                    document.getElementById('firstName').textContent = data.first_name || '-';
+                    document.getElementById('lastName').textContent = data.last_name || '-';
+                    document.getElementById('profileEmail').textContent = data.email || '-';
+                    document.getElementById('profilePhone').textContent = data.phone || '-';
+                    document.getElementById('profileDept').textContent = data.department || '-';
+                    document.getElementById('profilePos').textContent = data.position || '-';
+                    document.getElementById('profileHireDate').textContent = data.hire_date ? new Date(data.hire_date).toLocaleDateString() : '-';
+                    document.getElementById('profileSalary').textContent = '₹' + (data.salary || 0).toLocaleString('en-IN');
+                    document.getElementById('profileAddress').textContent = data.address || '-';
+                    document.getElementById('profileEmergency').textContent = data.emergency_contact || '-';
+                    document.getElementById('profileEmergencyPhone').textContent = data.emergency_phone || '-';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

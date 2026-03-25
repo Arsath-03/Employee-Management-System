@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Login - Personnel Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Animated background -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="glass-morphism w-full max-w-md p-8 relative z-10">
+        <div class="text-center mb-8">
+            <div class="inline-block p-4 bg-gradient-to-r from-green-500 to-teal-500 rounded-2xl mb-4">
+                <i class="fas fa-user-tie text-4xl text-white"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800">Employee Login</h2>
+            <p class="text-gray-600 mt-2">Access your employee dashboard</p>
+        </div>
+
+        <div class="mb-6 p-4 bg-blue-50 rounded-lg">
+            <p class="text-sm text-blue-700 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>
+                Use the username and password provided by your admin
+            </p>
+        </div>
+
+        <form id="employeeLoginForm" class="space-y-6">
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700 block">Username</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-400">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <input type="text" id="username" required
+                        class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        placeholder="Enter your username">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700 block">Password</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" id="password" required
+                        class="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        placeholder="Enter your password">
+                    <button type="button" onclick="togglePassword()" class="absolute right-3 top-3 text-gray-400">
+                        <i class="fas fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-green-500 to-teal-500 text-white py-3 rounded-lg font-medium hover:from-green-600 hover:to-teal-600 transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                <i class="fas fa-sign-in-alt mr-2"></i>Login to Dashboard
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="index.html" class="text-sm text-gray-600 hover:text-gray-800">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Admin Login
+            </a>
+        </div>
+    </div>
+
+    <script>
+    function togglePassword() {
+        const password = document.getElementById('password');
+        const icon = document.getElementById('toggleIcon');
+        
+        if (password.type === 'password') {
+            password.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            password.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    document.getElementById('employeeLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        // Show loading state
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Logging in...';
+        submitBtn.disabled = true;
+        
+        try {
+            console.log('Attempting login with:', { username, password }); // Debug log
+            
+            const response = await fetch('http://localhost:5000/api/auth/employee-login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+            
+            console.log('Response status:', response.status); // Debug log
+            
+            const data = await response.json();
+            console.log('Response data:', data); // Debug log
+            
+            if (response.ok) {
+                localStorage.setItem('employeeToken', data.token);
+                localStorage.setItem('employee', JSON.stringify(data.employee));
+                window.location.href = 'employee-dashboard.html';
+            } else {
+                alert(data.msg || 'Invalid username or password');
+            }
+        } catch (error) {
+            console.error('Detailed error:', error);
+            
+            // Check if server is running
+            if (error.message === 'Failed to fetch') {
+                alert('Cannot connect to server. Please make sure the backend server is running on port 5000.');
+            } else {
+                alert('Connection error: ' + error.message);
+            }
+        } finally {
+            // Restore button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Test server connection on page load
+    async function testServerConnection() {
+        try {
+            const response = await fetch('http://localhost:5000/');
+            if (response.ok) {
+                console.log('Server is running');
+            } else {
+                console.log('Server responded but with error');
+            }
+        } catch (error) {
+            console.error('Server is not running:', error);
+            alert('Warning: Backend server is not running. Please start the server first.');
+        }
+    }
+
+    // Test connection when page loads
+    testServerConnection();
+</script>
+</body>
+</html>

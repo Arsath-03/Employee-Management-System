@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports - Personnel Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f3f4f6;
+      }
+      .sidebar {
+        background: linear-gradient(180deg, #1a1c2e 0%, #2d2f45 100%);
+      }
+      .active-link {
+        background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+      }
+      .report-card {
+        transition: all 0.3s ease;
+      }
+      .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="sidebar w-64 text-white flex flex-col">
+      <div class="p-6">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-users-cog text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg">PMS</h1>
+            <p class="text-xs text-gray-400">Personnel Management</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-4 space-y-2">
+        <a
+          href="dashboard.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-chart-pie w-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="employees.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-users w-5"></i>
+          <span>Employees</span>
+        </a>
+        <a
+          href="attendance.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-calendar-check w-5"></i>
+          <span>Attendance</span>
+        </a>
+        <a
+          href="payroll.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-money-bill-wave w-5"></i>
+          <span>Payroll</span>
+        </a>
+        <a
+          href="projects.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-project-diagram w-5"></i>
+          <span>Projects</span>
+        </a>
+        <a
+          href="reports.html"
+          class="active-link flex items-center space-x-3 px-4 py-3 rounded-xl text-white"
+        >
+          <i class="fas fa-file-alt w-5"></i>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-700">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center"
+          >
+            <span class="font-bold">AD</span>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium" id="adminName">Admin User</p>
+            <p class="text-xs text-gray-400">Administrator</p>
+          </div>
+          <button onclick="logout()" class="text-gray-400 hover:text-white">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <header class="bg-white shadow-sm">
+        <div class="px-6 py-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-semibold text-gray-800">
+              Reports & Analytics
+            </h2>
+            <div class="flex items-center space-x-4">
+              <button
+                onclick="exportData()"
+                class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-4 py-2 rounded-lg hover:from-green-700 hover:to-emerald-700 transition flex items-center space-x-2"
+              >
+                <i class="fas fa-download"></i>
+                <span>Export Data</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto p-6">
+        <!-- Report Type Selector -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+          <div class="flex flex-wrap gap-4">
+            <button
+              onclick="loadReport('employees')"
+              class="report-btn px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              id="btn-employees"
+            >
+              <i class="fas fa-users mr-2"></i>Employee Report
+            </button>
+            <button
+              onclick="loadReport('attendance')"
+              class="report-btn px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+              id="btn-attendance"
+            >
+              <i class="fas fa-calendar-check mr-2"></i>Attendance Report
+            </button>
+            <button
+              onclick="loadReport('payroll')"
+              class="report-btn px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+              id="btn-payroll"
+            >
+              <i class="fas fa-money-bill-wave mr-2"></i>Payroll Report
+            </button>
+            <button
+              onclick="loadReport('projects')"
+              class="report-btn px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+              id="btn-projects"
+            >
+              <i class="fas fa-project-diagram mr-2"></i>Project Report
+            </button>
+            <button
+              onclick="loadReport('departments')"
+              class="report-btn px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
+              id="btn-departments"
+            >
+              <i class="fas fa-building mr-2"></i>Department Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Filters -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8" id="reportFilters">
+          <!-- Filters will be dynamically loaded based on report type -->
+        </div>
+
+        <!-- Report Content -->
+        <div id="reportContent" class="space-y-8">
+          <!-- Will be populated with JavaScript -->
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "index.html";
+
+      let currentReport = "employees";
+
+      // Set admin name
+      const admin = JSON.parse(localStorage.getItem("admin") || "{}");
+      document.getElementById("adminName").textContent =
+        admin.username || "Admin User";
+
+      function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("admin");
+        window.location.href = "index.html";
+      }
+
+      // Load report based on type
+      function loadReport(reportType) {
+        currentReport = reportType;
+
+        // Update button styles
+        document.querySelectorAll(".report-btn").forEach((btn) => {
+          btn.classList.remove("bg-blue-600", "text-white");
+          btn.classList.add("bg-gray-200", "text-gray-700");
+        });
+        document
+          .getElementById(`btn-${reportType}`)
+          .classList.remove("bg-gray-200", "text-gray-700");
+        document
+          .getElementById(`btn-${reportType}`)
+          .classList.add("bg-blue-600", "text-white");
+
+        // Load filters and data
+        loadFilters(reportType);
+        loadReportData(reportType);
+      }
+
+      // Load filters based on report type
+      function loadFilters(reportType) {
+        const filtersDiv = document.getElementById("reportFilters");
+
+        switch (reportType) {
+          case "attendance":
+            filtersDiv.innerHTML = `
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Filter Attendance Report</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                <input type="date" id="startDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                <input type="date" id="endDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="applyFilters()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">
+                                    Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    `;
+            break;
+
+          case "payroll":
+            filtersDiv.innerHTML = `
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Filter Payroll Report</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Month</label>
+                                <select id="reportMonth" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Year</label>
+                                <select id="reportYear" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                                    <option value="2024">2024</option>
+                                    <option value="2023">2023</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="applyFilters()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700">
+                                    Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    `;
+            break;
+
+          default:
+            filtersDiv.innerHTML = "";
+        }
+      }
+
+      // Apply filters and reload data
+      function applyFilters() {
+        loadReportData(currentReport);
+      }
+
+      // Load report data
+      async function loadReportData(reportType) {
+        const contentDiv = document.getElementById("reportContent");
+
+        try {
+          switch (reportType) {
+            case "employees":
+              await loadEmployeeReport(contentDiv);
+              break;
+            case "attendance":
+              await loadAttendanceReport(contentDiv);
+              break;
+            case "payroll":
+              await loadPayrollReport(contentDiv);
+              break;
+            case "projects":
+              await loadProjectReport(contentDiv);
+              break;
+            case "departments":
+              await loadDepartmentReport(contentDiv);
+              break;
+          }
+        } catch (error) {
+          console.error("Error loading report:", error);
+          contentDiv.innerHTML =
+            '<p class="text-red-600">Error loading report data</p>';
+        }
+      }
+
+      // Load employee report
+      async function loadEmployeeReport(container) {
+        const response = await fetch(
+          "http://localhost:5000/api/reports/employees",
+          {
+            headers: { "x-auth-token": token },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+
+          let html = `
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Employee Summary Report</h3>
+                        
+                        <!-- Overall Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-sm text-blue-600">Total Employees</p>
+                                <p class="text-2xl font-bold text-blue-800">${data.totals.total || 0}</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-green-600">Active Employees</p>
+                                <p class="text-2xl font-bold text-green-800">${data.totals.total_active || 0}</p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <p class="text-sm text-purple-600">Average Salary</p>
+                                <p class="text-2xl font-bold text-purple-800">₹ ${parseFloat(data.totals.overall_avg_salary || 0).toFixed(2)}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Department-wise table -->
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left">Department</th>
+                                    <th class="px-4 py-2 text-left">Total</th>
+                                    <th class="px-4 py-2 text-left">Active</th>
+                                    <th class="px-4 py-2 text-left">Inactive</th>
+                                    <th class="px-4 py-2 text-left">Avg Salary</th>
+                                    <th class="px-4 py-2 text-left">Min Salary</th>
+                                    <th class="px-4 py-2 text-left">Max Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+          data.department_wise.forEach((dept) => {
+            html += `
+                        <tr class="border-t">
+                            <td class="px-4 py-2 font-medium">${dept.department}</td>
+                            <td class="px-4 py-2">${dept.total_employees}</td>
+                            <td class="px-4 py-2 text-green-600">${dept.active}</td>
+                            <td class="px-4 py-2 text-red-600">${dept.inactive}</td>
+                            <td class="px-4 py-2">₹${parseFloat(dept.avg_salary || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2">₹${parseFloat(dept.min_salary || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2">₹${parseFloat(dept.max_salary || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+                        </tr>
+                    `;
+          });
+
+          html += `
+    <div class="bg-purple-50 p-4 rounded-lg">
+        <p class="text-sm text-purple-600">Average Salary</p>
+        <p class="text-2xl font-bold text-purple-800">₹${parseFloat(data.totals.overall_avg_salary || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+    </div>
+`;
+          container.innerHTML = html;
+        }
+      }
+
+      // Load attendance report
+      async function loadAttendanceReport(container) {
+        const startDate = document.getElementById("startDate")?.value || "";
+        const endDate = document.getElementById("endDate")?.value || "";
+
+        let url = "http://localhost:5000/api/reports/attendance";
+        if (startDate && endDate) {
+          url += `?start_date=${startDate}&end_date=${endDate}`;
+        }
+
+        const response = await fetch(url, {
+          headers: { "x-auth-token": token },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          let html = `
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Attendance Report</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Employee</th>
+                                        <th class="px-4 py-2 text-left">Department</th>
+                                        <th class="px-4 py-2 text-left">Present</th>
+                                        <th class="px-4 py-2 text-left">Absent</th>
+                                        <th class="px-4 py-2 text-left">Late</th>
+                                        <th class="px-4 py-2 text-left">Half Day</th>
+                                        <th class="px-4 py-2 text-left">Overtime (hrs)</th>
+                                        <th class="px-4 py-2 text-left">Avg Late (min)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+          data.forEach((emp) => {
+            html += `
+                        <tr class="border-t">
+                            <td class="px-4 py-2">${emp.first_name} ${emp.last_name}</td>
+                            <td class="px-4 py-2">${emp.department}</td>
+                            <td class="px-4 py-2 text-green-600">${emp.present_days || 0}</td>
+                            <td class="px-4 py-2 text-red-600">${emp.absent_days || 0}</td>
+                            <td class="px-4 py-2 text-yellow-600">${emp.late_days || 0}</td>
+                            <td class="px-4 py-2 text-purple-600">${emp.half_days || 0}</td>
+                            <td class="px-4 py-2">${emp.total_overtime || 0}</td>
+                            <td class="px-4 py-2">${emp.avg_late_minutes || 0}</td>
+                        </tr>
+                    `;
+          });
+
+          html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+          container.innerHTML = html;
+        }
+      }
+
+      // Load payroll report
+      async function loadPayrollReport(container) {
+        const month = document.getElementById("reportMonth")?.value || "";
+        const year = document.getElementById("reportYear")?.value || "";
+
+        let url = "http://localhost:5000/api/reports/payroll";
+        if (month && year) {
+          url += `?month=${month}&year=${year}`;
+        }
+
+        const response = await fetch(url, {
+          headers: { "x-auth-token": token },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+
+          let html = `
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Payroll Report</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Month</th>
+                                        <th class="px-4 py-2 text-left">Department</th>
+                                        <th class="px-4 py-2 text-left">Employees</th>
+                                        <th class="px-4 py-2 text-left">Basic Salary</th>
+                                        <th class="px-4 py-2 text-left">Allowances</th>
+                                        <th class="px-4 py-2 text-left">Deductions</th>
+                                        <th class="px-4 py-2 text-left">Net Salary</th>
+                                        <th class="px-4 py-2 text-left">Paid</th>
+                                        <th class="px-4 py-2 text-left">Pending</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+          data.forEach((row) => {
+            html += `
+                        <tr class="border-t">
+                            <td class="px-4 py-2">${row.month}</td>
+                            <td class="px-4 py-2">${row.department}</td>
+                            <td class="px-4 py-2">${row.employee_count}</td>
+                            // In loadPayrollReport function
+<td class="px-4 py-2">₹${parseFloat(row.total_basic || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2">₹${parseFloat(row.total_allowances || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2">₹${parseFloat(row.total_deductions || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2 font-bold">₹${parseFloat(row.total_net || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2 text-green-600">₹${parseFloat(row.total_paid || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+<td class="px-4 py-2 text-yellow-600">₹${parseFloat(row.total_pending || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
+                        </tr>
+                    `;
+          });
+
+          html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+          container.innerHTML = html;
+        }
+      }
+
+      // Load project report
+      async function loadProjectReport(container) {
+        const response = await fetch(
+          "http://localhost:5000/api/reports/projects",
+          {
+            headers: { "x-auth-token": token },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+
+          let html = `
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Project Report</h3>
+                        
+                        <!-- Summary Cards -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                `;
+
+          data.summary.forEach((item) => {
+            html += `
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-600">${item.status.replace("-", " ").toUpperCase()}</p>
+                            <p class="text-2xl font-bold text-gray-800">${item.project_count}</p>
+                            <p class="text-xs text-gray-500">Budget: $${parseFloat(item.total_budget || 0).toLocaleString()}</p>
+                        </div>
+                    `;
+          });
+
+          html += `
+                        </div>
+                        
+                        <!-- Project Details -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Project</th>
+                                        <th class="px-4 py-2 text-left">Client</th>
+                                        <th class="px-4 py-2 text-left">Status</th>
+                                        <th class="px-4 py-2 text-left">Budget</th>
+                                        <th class="px-4 py-2 text-left">Team Size</th>
+                                        <th class="px-4 py-2 text-left">Team Members</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+          data.details.forEach((project) => {
+            html += `
+                        <tr class="border-t">
+                            <td class="px-4 py-2 font-medium">${project.project_name}</td>
+                            <td class="px-4 py-2">${project.client_name || "N/A"}</td>
+                            <td class="px-4 py-2">
+                                <span class="px-2 py-1 text-xs rounded-full 
+                                    ${
+                                      project.status === "completed"
+                                        ? "bg-green-100 text-green-800"
+                                        : project.status === "in-progress"
+                                          ? "bg-yellow-100 text-yellow-800"
+                                          : "bg-gray-100 text-gray-800"
+                                    }">
+                                    ${project.status}
+                                </span>
+                            </td>
+                            
+<td class="px-4 py-2">₹${parseFloat(project.budget || 0).toLocaleString('en-IN')}</td>
+                            <td class="px-4 py-2">${project.team_size || 0}</td>
+                            <td class="px-4 py-2 text-sm">${project.team_members || "No members"}</td>
+                        </tr>
+                    `;
+          });
+
+          html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+          container.innerHTML = html;
+        }
+      }
+
+      // Load department report
+      async function loadDepartmentReport(container) {
+        const response = await fetch(
+          "http://localhost:5000/api/reports/departments",
+          {
+            headers: { "x-auth-token": token },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+
+          let html = `
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Department Wise Report</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">Department</th>
+                                        <th class="px-4 py-2 text-left">Employees</th>
+                                        <th class="px-4 py-2 text-left">Avg Salary</th>
+                                        <th class="px-4 py-2 text-left">Total Salary Cost</th>
+                                        <th class="px-4 py-2 text-left">Projects</th>
+                                        <th class="px-4 py-2 text-left">Present Days</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+          data.forEach((dept) => {
+            html += `
+                        <tr class="border-t">
+                            <td class="px-4 py-2 font-medium">${dept.department || "Not Assigned"}</td>
+                            <td class="px-4 py-2">${dept.employee_count || 0}</td>
+                            
+<td class="px-4 py-2">₹${parseFloat(dept.avg_salary || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+<td class="px-4 py-2">₹${parseFloat(dept.total_salary_cost || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                            <td class="px-4 py-2">${dept.projects_count || 0}</td>
+                            <td class="px-4 py-2">${dept.total_present_days || 0}</td>
+                        </tr>
+                    `;
+          });
+
+          html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+          container.innerHTML = html;
+        }
+      }
+
+      // Export data function
+      function exportData() {
+        // Convert current report data to CSV and download
+        alert(
+          "Export functionality - Would generate CSV/PDF based on current report",
+        );
+      }
+
+      // Load default report on page load
+      loadReport("employees");
+    </script>
+  </body>
+</html>

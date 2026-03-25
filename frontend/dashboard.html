@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Personnel Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f3f4f6;
+      }
+      .sidebar {
+        background: linear-gradient(180deg, #1a1c2e 0%, #2d2f45 100%);
+        min-width: 16rem;
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .active-link {
+        background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+      }
+      .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .grid-container {
+        display: grid;
+        gap: 1.5rem;
+      }
+      @media (min-width: 768px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1024px) {
+        .stats-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .dept-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+      @media (min-width: 640px) {
+        .dept-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (min-width: 1024px) {
+        .dept-grid {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+      .recent-employees-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      @media (min-width: 768px) {
+        .recent-employees-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 1280px) {
+        .recent-employees-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+      @media (min-width: 640px) {
+        .quick-actions-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body class="flex flex-col md:flex-row h-screen overflow-hidden">
+    <!-- Sidebar - Fixed width on desktop, full width on mobile -->
+    <div
+      class="sidebar w-full md:w-64 text-white flex flex-col md:h-screen overflow-y-auto"
+    >
+      <div class="p-6">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0"
+          >
+            <i class="fas fa-users-cog text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg">PMS</h1>
+            <p class="text-xs text-gray-400">Personnel Management</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-4 space-y-2">
+        <a
+          href="dashboard.html"
+          class="active-link flex items-center space-x-3 px-4 py-3 rounded-xl text-white"
+        >
+          <i class="fas fa-chart-pie w-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="employees.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-users w-5"></i>
+          <span>Employees</span>
+        </a>
+        <a
+          href="attendance.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-calendar-check w-5"></i>
+          <span>Attendance</span>
+        </a>
+        <a
+          href="payroll.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-money-bill-wave w-5"></i>
+          <span>Payroll</span>
+        </a>
+        <a
+          href="projects.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-project-diagram w-5"></i>
+          <span>Projects</span>
+        </a>
+        <a
+          href="reports.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-file-alt w-5"></i>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-700 mt-auto">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center flex-shrink-0"
+          >
+            <span class="font-bold">AD</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate" id="adminName">
+              Admin User
+            </p>
+            <p class="text-xs text-gray-400 truncate">Administrator</p>
+          </div>
+          <button
+            onclick="logout()"
+            class="text-gray-400 hover:text-white flex-shrink-0"
+          >
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content - Scrollable area -->
+    <div class="flex-1 flex flex-col overflow-hidden bg-gray-100">
+      <!-- Header -->
+      <header class="bg-white shadow-sm flex-shrink-0">
+        <div class="px-4 md:px-6 py-4">
+          <div
+            class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+          >
+            <h2 class="text-2xl font-semibold text-gray-800">Admin Dashboard</h2>
+            
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Content - Scrollable -->
+      <main class="flex-1 overflow-y-auto p-4 md:p-6">
+        <!-- Welcome Banner -->
+        <div class="stat-card rounded-xl p-4 md:p-6 mb-6 text-white">
+          <div class="flex items-center justify-between">
+            <div class="flex-1">
+              <h3 class="text-xl md:text-2xl font-bold mb-2">
+                Welcome back, <span id="adminWelcome">Admin</span>!
+              </h3>
+              <p class="text-purple-100 text-sm md:text-base">
+                Here's what's happening with your personnel management system
+                today.
+              </p>
+            </div>
+            <div class="text-4xl md:text-6xl opacity-20 flex-shrink-0">
+              <i class="fas fa-chart-line"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards - Responsive Grid -->
+        <div
+          class="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6"
+        >
+          <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <i class="fas fa-users text-blue-600 text-lg md:text-xl"></i>
+              </div>
+              <span class="text-xs md:text-sm text-gray-500"
+                >Total Employees</span
+              >
+            </div>
+            <h3
+              class="text-2xl md:text-3xl font-bold text-gray-800"
+              id="totalEmployees"
+            >
+              0
+            </h3>
+            <p class="text-xs md:text-sm text-green-600 mt-2">
+              <i class="fas fa-arrow-up"></i> Active employees
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <i class="fas fa-clock text-green-600 text-lg md:text-xl"></i>
+              </div>
+              <span class="text-xs md:text-sm text-gray-500"
+                >Present Today</span
+              >
+            </div>
+            <h3
+              class="text-2xl md:text-3xl font-bold text-gray-800"
+              id="presentToday"
+            >
+              0
+            </h3>
+            <p class="text-xs md:text-sm text-blue-600 mt-2">
+              <i class="fas fa-calendar"></i>
+              <span id="currentDate" class="truncate"></span>
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <i
+                  class="fas fa-project-diagram text-purple-600 text-lg md:text-xl"
+                ></i>
+              </div>
+              <span class="text-xs md:text-sm text-gray-500"
+                >Active Projects</span
+              >
+            </div>
+            <h3
+              class="text-2xl md:text-3xl font-bold text-gray-800"
+              id="activeProjects"
+            >
+              0
+            </h3>
+            <p class="text-xs md:text-sm text-green-600 mt-2">
+              <i class="fas fa-rocket"></i> In progress
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-10 h-10 md:w-12 md:h-12 bg-yellow-100 rounded-lg flex items-center justify-center flex-shrink-0"
+              >
+                <i
+                  class="fas fa-money-bill-wave text-yellow-600 text-lg md:text-xl"
+                ></i>
+              </div>
+              <span class="text-xs md:text-sm text-gray-500"
+                >Pending Payroll</span
+              >
+            </div>
+            <h3
+              class="text-2xl md:text-3xl font-bold text-gray-800"
+              id="pendingPayroll"
+            >
+              0
+            </h3>
+            <p class="text-xs md:text-sm text-yellow-600 mt-2">
+              <i class="fas fa-exclamation-triangle"></i> Awaiting processing
+            </p>
+          </div>
+        </div>
+
+        <!-- Recent Employees Section -->
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">
+              Recently Added Employees
+            </h3>
+            <a
+              href="employees.html"
+              class="text-sm text-purple-600 hover:text-purple-800 flex items-center"
+            >
+              View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+          </div>
+          <div class="recent-employees-grid" id="recentEmployeesList">
+            <!-- Will be populated with JavaScript -->
+            <div class="text-center text-gray-500 py-8 col-span-full">
+              <i class="fas fa-users text-4xl mb-3 opacity-30"></i>
+              <p>No employees added yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Distribution -->
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            Department Distribution
+          </h3>
+          <div class="dept-grid" id="departmentStats">
+            <!-- Will be populated with JavaScript -->
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptEngineering"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">
+                Engineering
+              </div>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptMarketing"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">
+                Marketing
+              </div>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptSales"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">Sales</div>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptHR"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">HR</div>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptFinance"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">
+                Finance
+              </div>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg">
+              <div
+                class="text-xl md:text-2xl font-bold text-gray-800"
+                id="deptOperations"
+              >
+                0
+              </div>
+              <div class="text-xs md:text-sm text-gray-500 truncate">
+                Operations
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            Quick Actions
+          </h3>
+          <div class="quick-actions-grid">
+            <button
+              onclick="location.href = 'employees.html'"
+              class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-xl card-hover flex flex-col items-center"
+            >
+              <i class="fas fa-user-plus text-xl md:text-2xl mb-2"></i>
+              <p class="text-xs md:text-sm text-center">Add Employee</p>
+            </button>
+            <button
+              onclick="location.href = 'attendance.html'"
+              class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-xl card-hover flex flex-col items-center"
+            >
+              <i class="fas fa-calendar-plus text-xl md:text-2xl mb-2"></i>
+              <p class="text-xs md:text-sm text-center">Mark Attendance</p>
+            </button>
+            <button
+              onclick="location.href = 'payroll.html'"
+              class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-xl card-hover flex flex-col items-center"
+            >
+              <i class="fas fa-file-invoice text-xl md:text-2xl mb-2"></i>
+              <p class="text-xs md:text-sm text-center">Process Payroll</p>
+            </button>
+            <button
+              onclick="location.href = 'projects.html'"
+              class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white p-4 rounded-xl card-hover flex flex-col items-center"
+            >
+              <i class="fas fa-plus-circle text-xl md:text-2xl mb-2"></i>
+              <p class="text-xs md:text-sm text-center">New Project</p>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+    // Check authentication
+    const token = localStorage.getItem("token");
+    if (!token) {
+        window.location.href = "index.html";
+    }
+
+    // Set current date
+    function setCurrentDate() {
+        const options = {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+        };
+        const today = new Date().toLocaleDateString("en-US", options);
+        document.getElementById("currentDate").textContent = today;
+    }
+
+    // Set admin name
+    const admin = JSON.parse(localStorage.getItem("admin") || "{}");
+    document.getElementById("adminName").textContent = admin.username || "Admin User";
+    document.getElementById("adminWelcome").textContent = admin.username || "Admin";
+
+    // Logout function
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("admin");
+        window.location.href = "index.html";
+    }
+
+    // Load dashboard stats
+    async function loadDashboardStats() {
+        try {
+            console.log("Loading dashboard stats...");
+
+            const response = await fetch("http://localhost:5000/api/employees/stats", {
+                headers: { "x-auth-token": token }
+            });
+
+            if (response.ok) {
+                const stats = await response.json();
+                console.log("Dashboard stats received:", stats);
+
+                document.getElementById("totalEmployees").textContent = stats.totalEmployees || 0;
+                document.getElementById("presentToday").textContent = stats.presentToday || 0;
+                document.getElementById("activeProjects").textContent = stats.activeProjects || 0;
+                document.getElementById("pendingPayroll").textContent = stats.pendingPayroll || 0;
+            } else {
+                console.error("Failed to load stats:", response.status);
+            }
+        } catch (error) {
+            console.error("Error loading stats:", error);
+        }
+    }
+
+    // Listen for attendance updates from other tabs
+    window.addEventListener("storage", (e) => {
+        if (e.key === "attendanceUpdated") {
+            console.log("Attendance updated in another tab, refreshing dashboard...");
+            loadDashboardStats();
+        }
+    });
+
+    // Auto-refresh dashboard every 30 seconds
+    function startAutoRefresh() {
+        loadDashboardStats();
+        setInterval(() => {
+            console.log("Auto-refreshing dashboard...");
+            loadDashboardStats();
+        }, 30000);
+    }
+
+    // Load recent employees
+    async function loadRecentEmployees() {
+        try {
+            const response = await fetch("http://localhost:5000/api/employees", {
+                headers: { "x-auth-token": token }
+            });
+
+            if (response.ok) {
+                const employees = await response.json();
+                const recentEmployees = employees.slice(0, 6);
+
+                const container = document.getElementById("recentEmployeesList");
+
+                if (recentEmployees.length > 0) {
+                    container.innerHTML = "";
+                    recentEmployees.forEach((emp) => {
+                        const employeeCard = document.createElement("div");
+                        employeeCard.className = "flex items-center justify-between p-3 md:p-4 bg-gray-50 rounded-lg";
+                        employeeCard.innerHTML = `
+                            <div class="flex items-center space-x-3 min-w-0">
+                                <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base flex-shrink-0">
+                                    ${emp.first_name ? emp.first_name.charAt(0) : ""}${emp.last_name ? emp.last_name.charAt(0) : ""}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-medium text-gray-800 text-sm md:text-base truncate">${emp.first_name || ""} ${emp.last_name || ""}</p>
+                                    <p class="text-xs md:text-sm text-gray-500 truncate">${emp.department || "N/A"} • ${emp.position || "N/A"}</p>
+                                    <p class="text-xs text-gray-400 mt-1 truncate">ID: ${emp.employee_id || "N/A"}</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full flex-shrink-0 ml-2">${emp.status || "Active"}</span>
+                        `;
+                        container.appendChild(employeeCard);
+                    });
+                }
+            }
+        } catch (error) {
+            console.error("Error loading recent employees:", error);
+        }
+    }
+
+    // Load department distribution
+    async function loadDepartmentDistribution() {
+        try {
+            const response = await fetch("http://localhost:5000/api/employees", {
+                headers: { "x-auth-token": token }
+            });
+
+            if (response.ok) {
+                const employees = await response.json();
+
+                const deptCount = {
+                    Engineering: 0,
+                    Marketing: 0,
+                    Sales: 0,
+                    HR: 0,
+                    Finance: 0,
+                    Operations: 0
+                };
+
+                employees.forEach((emp) => {
+                    if (deptCount.hasOwnProperty(emp.department)) {
+                        deptCount[emp.department]++;
+                    }
+                });
+
+                document.getElementById("deptEngineering").textContent = deptCount["Engineering"] || 0;
+                document.getElementById("deptMarketing").textContent = deptCount["Marketing"] || 0;
+                document.getElementById("deptSales").textContent = deptCount["Sales"] || 0;
+                document.getElementById("deptHR").textContent = deptCount["HR"] || 0;
+                document.getElementById("deptFinance").textContent = deptCount["Finance"] || 0;
+                document.getElementById("deptOperations").textContent = deptCount["Operations"] || 0;
+            }
+        } catch (error) {
+            console.error("Error loading department distribution:", error);
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", function() {
+        setCurrentDate();
+        startAutoRefresh();
+        loadRecentEmployees();
+        loadDepartmentDistribution();
+    });
+</script>
+  </body>
+</html>

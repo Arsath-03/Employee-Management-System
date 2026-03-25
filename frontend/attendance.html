@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Management - Personnel Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f3f4f6;
+      }
+      .sidebar {
+        background: linear-gradient(180deg, #1a1c2e 0%, #2d2f45 100%);
+      }
+      .active-link {
+        background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+      }
+      .status-present {
+        background-color: #10b981;
+        color: white;
+      }
+      .status-absent {
+        background-color: #ef4444;
+        color: white;
+      }
+      .status-late {
+        background-color: #f59e0b;
+        color: white;
+      }
+      .status-halfday {
+        background-color: #8b5cf6;
+        color: white;
+      }
+    </style>
+  </head>
+  <body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="sidebar w-64 text-white flex flex-col">
+      <div class="p-6">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-users-cog text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg">PMS</h1>
+            <p class="text-xs text-gray-400">Personnel Management</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-4 space-y-2">
+        <a
+          href="dashboard.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-chart-pie w-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="employees.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-users w-5"></i>
+          <span>Employees</span>
+        </a>
+        <a
+          href="attendance.html"
+          class="active-link flex items-center space-x-3 px-4 py-3 rounded-xl text-white"
+        >
+          <i class="fas fa-calendar-check w-5"></i>
+          <span>Attendance</span>
+        </a>
+        <a
+          href="payroll.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-money-bill-wave w-5"></i>
+          <span>Payroll</span>
+        </a>
+        <a
+          href="projects.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-project-diagram w-5"></i>
+          <span>Projects</span>
+        </a>
+        <a
+          href="reports.html"
+          class="flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-white/10 transition"
+        >
+          <i class="fas fa-file-alt w-5"></i>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-700">
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center"
+          >
+            <span class="font-bold">AD</span>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium" id="adminName">Admin User</p>
+            <p class="text-xs text-gray-400">Administrator</p>
+          </div>
+          <button onclick="logout()" class="text-gray-400 hover:text-white">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <header class="bg-white shadow-sm">
+        <div class="px-6 py-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-semibold text-gray-800">
+              Attendance Management
+            </h2>
+            <div class="flex items-center space-x-4">
+              <button
+                onclick="openMarkAttendanceModal()"
+                class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-4 py-2 rounded-lg hover:from-green-700 hover:to-emerald-700 transition flex items-center space-x-2"
+              >
+                <i class="fas fa-plus"></i>
+                <span>Mark Attendance</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto p-6">
+        <!-- Summary Cards - Fixed to show unique employee counts -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Present Today</p>
+                <h3 class="text-2xl font-bold text-gray-800" id="presentCount">
+                  0
+                </h3>
+              </div>
+              <div
+                class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-user-check text-green-600 text-xl"></i>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Unique employees</p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Absent Today</p>
+                <h3 class="text-2xl font-bold text-gray-800" id="absentCount">
+                  0
+                </h3>
+              </div>
+              <div
+                class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-user-times text-red-600 text-xl"></i>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Marked absent</p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Late Today</p>
+                <h3 class="text-2xl font-bold text-gray-800" id="lateCount">
+                  0
+                </h3>
+              </div>
+              <div
+                class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-clock text-yellow-600 text-xl"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Half Day</p>
+                <h3 class="text-2xl font-bold text-gray-800" id="halfdayCount">
+                  0
+                </h3>
+              </div>
+              <div
+                class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-sun text-purple-600 text-xl"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-500">Not Marked</p>
+                <h3 class="text-2xl font-bold text-gray-800" id="notMarked">
+                  0
+                </h3>
+              </div>
+              <div
+                class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center"
+              >
+                <i class="fas fa-question text-gray-600 text-xl"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Select Date</label
+              >
+              <input
+                type="date"
+                id="filterDate"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Department</label
+              >
+              <select
+                id="filterDepartment"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="">All Departments</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales">Sales</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+              </select>
+            </div>
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Status</label
+              >
+              <select
+                id="filterStatus"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="">All Status</option>
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="half-day">Half Day</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button
+                onclick="applyFilters()"
+                class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"
+              >
+                <i class="fas fa-filter mr-2"></i>Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="bg-white rounded-xl shadow-sm">
+          <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800">
+              Attendance Records
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Employee
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    ID
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Department
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Date
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Check In
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Check Out
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Status
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Overtime
+                  </th>
+                  <th
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                id="attendanceTableBody"
+                class="bg-white divide-y divide-gray-200"
+              >
+                <!-- Will be populated with JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mark Attendance Modal -->
+    <div
+      id="markAttendanceModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+    >
+      <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold text-gray-800">Mark Attendance</h3>
+            <button
+              onclick="closeMarkAttendanceModal()"
+              class="text-gray-400 hover:text-gray-600"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <form id="markAttendanceForm" class="p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Select Employee *</label
+              >
+              <select
+                id="attendance_employee_id"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="">Choose Employee</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">Date *</label>
+              <input
+                type="date"
+                id="attendance_date"
+                required
+                value="<?php echo date('Y-m-d'); ?>"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Check In Time</label
+              >
+              <input
+                type="time"
+                id="check_in"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Check Out Time</label
+              >
+              <input
+                type="time"
+                id="check_out"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">Status *</label>
+              <select
+                id="attendance_status"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="half-day">Half Day</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Overtime Hours</label
+              >
+              <input
+                type="number"
+                id="overtime_hours"
+                step="0.5"
+                min="0"
+                value="0"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="md:col-span-2 space-y-2">
+              <label class="text-sm font-medium text-gray-700">Notes</label>
+              <textarea
+                id="attendance_notes"
+                rows="2"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onclick="closeMarkAttendanceModal()"
+              class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition"
+            >
+              Mark Attendance
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Attendance Modal -->
+    <div
+      id="editAttendanceModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"
+    >
+      <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-semibold text-gray-800">Edit Attendance</h3>
+            <button
+              onclick="closeEditAttendanceModal()"
+              class="text-gray-400 hover:text-gray-600"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <form id="editAttendanceForm" class="p-6 space-y-6">
+          <input type="hidden" id="edit_attendance_id" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">Employee</label>
+              <input
+                type="text"
+                id="edit_employee_name"
+                readonly
+                class="w-full px-4 py-2 border border-gray-300 bg-gray-100 rounded-lg"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">Date</label>
+              <input
+                type="date"
+                id="edit_attendance_date"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">Status *</label>
+              <select
+                id="edit_attendance_status"
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="half-day">Half Day</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Check In Time</label
+              >
+              <input
+                type="time"
+                id="edit_check_in"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Check Out Time</label
+              >
+              <input
+                type="time"
+                id="edit_check_out"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700"
+                >Overtime Hours</label
+              >
+              <input
+                type="number"
+                id="edit_overtime_hours"
+                step="0.5"
+                min="0"
+                value="0"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+            <div class="md:col-span-2 space-y-2">
+              <label class="text-sm font-medium text-gray-700">Notes</label>
+              <textarea
+                id="edit_attendance_notes"
+                rows="2"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <button
+              type="button"
+              onclick="closeEditAttendanceModal()"
+              class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition"
+            >
+              Update Attendance
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) window.location.href = "index.html";
+
+      // Global variable to store current attendance records
+      let currentAttendanceRecords = [];
+
+      // Set admin name
+      const admin = JSON.parse(localStorage.getItem("admin") || "{}");
+      document.getElementById("adminName").textContent =
+        admin.username || "Admin User";
+
+      function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("admin");
+        window.location.href = "index.html";
+      }
+
+      // Modal functions
+      function openMarkAttendanceModal() {
+    document.getElementById('markAttendanceModal').classList.remove('hidden');
+    document.getElementById('markAttendanceModal').classList.add('flex');
+    loadEmployeeDropdown();
+    
+    // Set default date to TODAY
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('attendance_date').value = today;
+    
+    console.log('Setting attendance date to today:', today);
+}
+      function closeMarkAttendanceModal() {
+        document.getElementById("markAttendanceModal").classList.add("hidden");
+        document.getElementById("markAttendanceModal").classList.remove("flex");
+        document.getElementById("markAttendanceForm").reset();
+      }
+
+      // Open edit attendance modal
+      async function editAttendance(id) {
+        try {
+          // Find the attendance record from current list
+          const record = currentAttendanceRecords.find((r) => r.id === id);
+
+          if (!record) {
+            // If not in current list, fetch from server
+            const response = await fetch(
+              `http://localhost:5000/api/attendance/${id}`,
+              {
+                headers: { "x-auth-token": token },
+              },
+            );
+
+            if (response.ok) {
+              const data = await response.json();
+              populateEditModal(data);
+            } else {
+              alert("Attendance record not found");
+            }
+          } else {
+            populateEditModal(record);
+          }
+        } catch (error) {
+          console.error("Error loading attendance record:", error);
+          alert("Error loading attendance record");
+        }
+      }
+
+      // Populate edit modal with record data
+      function populateEditModal(record) {
+        document.getElementById("edit_attendance_id").value = record.id;
+        document.getElementById("edit_employee_name").value =
+          `${record.first_name || ""} ${record.last_name || ""} (${record.employee_id || ""})`;
+        document.getElementById("edit_attendance_date").value = record.date
+          ? record.date.split("T")[0]
+          : "";
+        document.getElementById("edit_attendance_status").value =
+          record.status || "present";
+        document.getElementById("edit_check_in").value = record.check_in || "";
+        document.getElementById("edit_check_out").value =
+          record.check_out || "";
+        document.getElementById("edit_overtime_hours").value =
+          record.overtime_hours || 0;
+        document.getElementById("edit_attendance_notes").value =
+          record.notes || "";
+
+        // Open modal
+        document
+          .getElementById("editAttendanceModal")
+          .classList.remove("hidden");
+        document.getElementById("editAttendanceModal").classList.add("flex");
+      }
+
+      // Close edit modal
+      function closeEditAttendanceModal() {
+        document.getElementById("editAttendanceModal").classList.add("hidden");
+        document.getElementById("editAttendanceModal").classList.remove("flex");
+        document.getElementById("editAttendanceForm").reset();
+      }
+
+      // Load employee dropdown
+      async function loadEmployeeDropdown() {
+        try {
+          const response = await fetch("http://localhost:5000/api/employees", {
+            headers: { "x-auth-token": token },
+          });
+
+          if (response.ok) {
+            const employees = await response.json();
+            const select = document.getElementById("attendance_employee_id");
+            select.innerHTML = '<option value="">Choose Employee</option>';
+
+            // Filter only active employees
+            const activeEmployees = employees.filter(
+              (emp) => emp.status === "active",
+            );
+
+            activeEmployees.forEach((emp) => {
+              select.innerHTML += `<option value="${emp.id}">${emp.first_name} ${emp.last_name} (${emp.employee_id}) - ${emp.department}</option>`;
+            });
+
+            if (activeEmployees.length === 0) {
+              select.innerHTML =
+                '<option value="">No active employees available</option>';
+            }
+          }
+        } catch (error) {
+          console.error("Error loading employees:", error);
+        }
+      }
+
+      // Load today's attendance summary (FIXED)
+      async function loadAttendanceSummary() {
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/attendance/today/summary",
+            {
+              headers: { "x-auth-token": token },
+            },
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            console.log("Attendance summary:", data); // Debug log
+
+            // Update the summary cards with correct counts (unique employees)
+            document.getElementById("presentCount").textContent =
+              data.present_count || 0;
+            document.getElementById("absentCount").textContent =
+              data.absent_count || 0;
+            document.getElementById("lateCount").textContent =
+              data.late_count || 0;
+            document.getElementById("halfdayCount").textContent =
+              data.halfday_count || 0;
+            document.getElementById("notMarked").textContent =
+              data.not_marked || 0;
+          }
+        } catch (error) {
+          console.error("Error loading attendance summary:", error);
+        }
+      }
+
+      // Load today's attendance records
+      // Load today's attendance records - FORCE TODAY'S DATE
+async function loadTodaysAttendance() {
+    try {
+        // Set the date filter to today's date
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('filterDate').value = today;
+        
+        console.log('Loading attendance for date:', today);
+        
+        const response = await fetch(`http://localhost:5000/api/attendance/today`, {
+            headers: { 'x-auth-token': token }
+        });
+        
+        if (response.ok) {
+            const records = await response.json();
+            console.log('Attendance records for today:', records);
+            displayAttendance(records);
+            await loadAttendanceSummary();
+        } else {
+            console.error('Failed to load attendance');
+            document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-500">Failed to load attendance records</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading attendance:', error);
+        document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-500">Error loading attendance records</td></tr>';
+    }
+}
+
+      // Display attendance records
+      function displayAttendance(records) {
+        const tbody = document.getElementById("attendanceTableBody");
+        if (!tbody) return;
+
+        // Store records globally for edit function
+        currentAttendanceRecords = records;
+
+        tbody.innerHTML = "";
+
+        if (records.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="9" class="text-center py-8 text-gray-500">No attendance records found</td></tr>';
+          return;
+        }
+
+        records.forEach((record) => {
+          const statusClass =
+            {
+              present: "bg-green-100 text-green-800",
+              absent: "bg-red-100 text-red-800",
+              late: "bg-yellow-100 text-yellow-800",
+              "half-day": "bg-purple-100 text-purple-800",
+            }[record.status] || "bg-gray-100 text-gray-800";
+
+          const row = document.createElement("tr");
+          row.className = "border-t hover:bg-gray-50";
+
+          row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${record.first_name || ""} ${record.last_name || ""}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.employee_id || ""}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.department || ""}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(record.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.check_in || "-"}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.check_out || "-"}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                            ${(record.status || "unknown").toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.overtime_hours || 0} hrs</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editAttendance(${record.id})" class="text-indigo-600 hover:text-indigo-900 mr-3" title="Edit Attendance">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteAttendance(${record.id})" class="text-red-600 hover:text-red-900" title="Delete Record">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Mark attendance form submit
+      // In your attendance.html, check this part:
+      // Mark attendance form submit - FIXED
+      document
+        .getElementById("markAttendanceForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const employeeId = document.getElementById(
+            "attendance_employee_id",
+          ).value;
+          const attendanceDate =
+            document.getElementById("attendance_date").value;
+
+          console.log("Employee ID:", employeeId);
+          console.log("Date:", attendanceDate);
+
+          if (!employeeId || !attendanceDate) {
+            alert("Please select employee and date");
+            return;
+          }
+
+          const attendanceData = {
+            employee_id: employeeId,
+            date: attendanceDate,
+            check_in: document.getElementById("check_in").value || null,
+            check_out: document.getElementById("check_out").value || null,
+            status: document.getElementById("attendance_status").value,
+            overtime_hours:
+              parseFloat(document.getElementById("overtime_hours").value) || 0,
+            notes: document.getElementById("attendance_notes").value,
+          };
+
+          console.log("Sending data:", attendanceData);
+
+          try {
+            const response = await fetch(
+              "http://localhost:5000/api/attendance",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-auth-token": token,
+                },
+                body: JSON.stringify(attendanceData),
+              },
+            );
+
+            const data = await response.json();
+            console.log("Server response:", data);
+
+            if (response.ok) {
+              alert("Attendance marked successfully!");
+              closeMarkAttendanceModal();
+              loadTodaysAttendance();
+              localStorage.setItem("attendanceUpdated", Date.now().toString());
+            } else {
+              alert(data.msg || "Error marking attendance");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error connecting to server");
+          }
+        });
+
+      // Handle edit form submission
+      // Handle edit form submission
+      document
+        .getElementById("editAttendanceForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const attendanceId =
+            document.getElementById("edit_attendance_id").value;
+
+          const attendanceData = {
+            date: document.getElementById("edit_attendance_date").value,
+            check_in: document.getElementById("edit_check_in").value || null,
+            check_out: document.getElementById("edit_check_out").value || null,
+            status: document.getElementById("edit_attendance_status").value,
+            overtime_hours:
+              parseFloat(
+                document.getElementById("edit_overtime_hours").value,
+              ) || 0,
+            notes: document.getElementById("edit_attendance_notes").value,
+          };
+
+          console.log("Updating attendance ID:", attendanceId);
+          console.log("With data:", attendanceData);
+
+          try {
+            const response = await fetch(
+              `http://localhost:5000/api/attendance/${attendanceId}`,
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-auth-token": token,
+                },
+                body: JSON.stringify(attendanceData),
+              },
+            );
+
+            const data = await response.json();
+            console.log("Server response:", data);
+
+            if (response.ok) {
+              alert("Attendance updated successfully!");
+              closeEditAttendanceModal();
+              loadTodaysAttendance();
+              localStorage.setItem("attendanceUpdated", Date.now().toString());
+            } else {
+              alert(data.msg || data.error || "Error updating attendance");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error updating attendance");
+          }
+        });
+
+      // Delete attendance
+      async function deleteAttendance(id) {
+        if (
+          confirm("Are you sure you want to delete this attendance record?")
+        ) {
+          try {
+            const response = await fetch(
+              `http://localhost:5000/api/attendance/${id}`,
+              {
+                method: "DELETE",
+                headers: { "x-auth-token": token },
+              },
+            );
+
+            if (response.ok) {
+              alert("Attendance record deleted successfully");
+
+              // Refresh both records and summary
+              await loadTodaysAttendance();
+
+              // Notify dashboard to update
+              localStorage.setItem("attendanceUpdated", Date.now().toString());
+            } else {
+              const data = await response.json();
+              alert(data.msg || "Error deleting record");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error deleting record");
+          }
+        }
+      }
+
+      // Filter function
+      // Filter function - use selected date or today
+function applyFilters() {
+    const selectedDate = document.getElementById('filterDate').value;
+    
+    if (selectedDate) {
+        // Load attendance for selected date
+        loadAttendanceForDate(selectedDate);
+    } else {
+        // Load today's attendance
+        loadTodaysAttendance();
+    }
+}
+
+// Load attendance for a specific date
+async function loadAttendanceForDate(date) {
+    try {
+        console.log('Loading attendance for date:', date);
+        
+        const response = await fetch(`http://localhost:5000/api/attendance/date?date=${date}`, {
+            headers: { 'x-auth-token': token }
+        });
+        
+        if (response.ok) {
+            const records = await response.json();
+            displayAttendance(records);
+        } else {
+            console.error('Failed to load attendance');
+        }
+    } catch (error) {
+        console.error('Error loading attendance:', error);
+    }
+}
+
+      // Load data on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        loadTodaysAttendance();
+      });
+    </script>
+  </body>
+</html>
